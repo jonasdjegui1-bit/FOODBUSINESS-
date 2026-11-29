@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b2a">
+<title>FOODBUSINESS — Boutiques alimentaires en ligne au Bénin</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--forest:#123b2a;--green:#1d6848;--mint:#e7f3eb;--cream:#fbf7ee;--gold:#d7ad63;--ink:#1e2b24}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif}
+#app{max-width:100%;background:var(--cream)}
+.hero{background:radial-gradient(circle at 85% 15%,#397a58 0,transparent 35%),linear-gradient(135deg,#0e3023,#1b5a3d 68%,#27704d);color:white;padding:34px 20px 30px;text-align:center;border-radius:0 0 30px 30px}
+.hero-mark{width:66px;height:66px;margin:0 auto 12px;border:1px solid #ffffff55;border-radius:22px;background:#ffffff18;display:grid;place-items:center;font-size:34px}
+.hero h1{font-size:29px;letter-spacing:.06em;font-weight:900}.hero p{max-width:560px;margin:10px auto 0;color:#e5f1e9;line-height:1.55}
+.section{padding:24px 18px}.section-title{font-size:21px;font-weight:850;color:var(--forest);margin-bottom:7px}.section-sub{font-size:13px;color:#65746b;line-height:1.55;margin-bottom:16px}
+.role-card,.info-card,.shop-card{background:white;border:1px solid #e7e9e2;border-radius:20px;padding:17px;box-shadow:0 8px 24px #173b2610}
+.role-card{display:flex;flex-direction:column;gap:9px}.role-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:var(--mint);font-size:23px}.role-card h3{font-weight:800;color:var(--forest)}
+.primary{background:linear-gradient(135deg,#174c34,#24764d);color:#fff;border-radius:13px;padding:13px 16px;font-weight:800;text-align:center;display:block}
+.secondary{background:#fff;border:1px solid #d9e5dc;color:var(--forest);border-radius:13px;padding:12px 16px;font-weight:750;text-align:center;display:block}
+.info-card{background:linear-gradient(145deg,#fff,#f0f6ef)}.info-icon{font-size:23px;margin-bottom:8px}.info-card b{color:var(--forest)}
+.soft-panel{background:#eaf2e9;border:1px solid #dbe9dc;border-radius:22px}.site-footer{background:#102f23;color:#e8f1e9;padding:26px 20px;border-radius:26px 26px 0 0}.site-footer a{color:#f4d99d;text-decoration:underline}
+input,textarea,select{border-color:#dce4dc!important;border-radius:12px!important}button:disabled{opacity:.6}
+</style>
+</head><body>
+<div id="app" class="max-w-md mx-auto min-h-screen"></div>
+<div id="toast" class="fixed left-1/2 -translate-x-1/2 top-4 bg-green-900 text-white text-sm px-4 py-2 rounded-xl hidden z-[100] max-w-xs text-center"></div>
+<script>
+window.addEventListener('error',e=>toast('Erreur : '+e.message));window.addEventListener('unhandledrejection',e=>toast('Erreur : '+(e.reason?.message||e.reason)));
+if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<p class="p-6">Impossible de charger le service Supabase. Vérifiez votre connexion et rechargez la page.</p>';throw new Error('supabase manquant')}
+const sb=supabase.createClient('https://ulhobixbaeexxbpjqgqz.supabase.co','sb_publishable_zrZqG7dFpxdrW12ZdzbNIA_xHOHSQ8z');
+const SITE_INFO={whatsapp:'',whatsapp2:'',tiktok:'',facebook:'',channel:'https://whatsapp.com/channel/0029Vb9Y6oF1Hsq3e9Drub3a'};
+const PL={FREE:{n:'Essai gratuit',p:0,m:8},STARTER:{n:'STARTER',p:1500,m:30},BUSINESS:{n:'BUSINESS',p:2500,m:150},PREMIUM:{n:'PREMIUM',p:3500,m:9999}};
+const NEXT={'nouvelle':['en préparation','annulée'],'en préparation':['prête','annulée'],'prête':['livrée','annulée']};
+const CATS=['Plats locaux','Riz','Grillades','Fast-food','Pâtisseries','Gâteaux','Jus','Boissons','Snacks'];
+const S={me:null,v:'landing',tab:'orders',cart:[],cat:'Tous',auth:'login',role:'vendor',done:null,d:{}};
+const F=n=>Number(n||0).toLocaleString('fr-FR')+' F CFA';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH=s=>{const d=String(s||'').replace(/\D/g,'').replace(/^229(?=01)/,'');return /^01\d{8}$/.test(d)?d:null};
+const TX=(s,n)=>String(s||'').replace(/<[^>]*>/g,'').replace(/javascript:|data:|on\w+\s*=/gi,'').trim().slice(0,n);
+const fd=e=>{e.preventDefault();return Object.fromEntries(new FormData(e.target))};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3500)}
+const B='w-full py-3 rounded-xl font-bold ',G=B+'bg-green-900 text-white',W=B+'bg-white border text-green-900',I='w-full border rounded-xl px-3 py-2 bg-white mb-2 ';
+const head=(t,b)=>`<div class="bg-green-900 text-white p-4 flex justify-between items-center"><b>${E(t)}</b>${b?`<button class="text-sm underline" onclick="${b}">${b==='out()'?'Déconnexion':'Retour'}</button>`:''}</div>`;
+const q=(p)=>p.then(r=>{if(r.error)throw r.error;return r.data});
+
+async function loadMe(){const {data:{user}}=await sb.auth.getUser();if(!user){S.me=null;return}
+ const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+ if(!p||p.suspended){await sb.auth.signOut();S.me=null;if(p)toast('Compte suspendu.');return}S.me=p}
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(session)await loadMe();route()}
+function route(){const m=location.pathname.match(/^\/boutique\/([\w-]+)\/?$/)||location.hash.match(/^#\/b\/([\w-]+)/);if(m)return go('shop',{slug:m[1]});go(S.me?S.me.role:'landing')}
+function home(){history.replaceState(null,'','/');route()}
+window.onhashchange=route;
+async function go(v,x={}){S.done=null;Object.assign(S,x,{v});S.d={};
+ if(['vendor','partner','admin'].includes(v)&&S.me?.role!==v)S.v=v='landing';
+ try{await LOAD[v]?.()}catch(e){toast(e.message)}render();scrollTo(0,0)}
+const LOAD={
+ async landing(){try{S.d.feat=await q(sb.from('products').select('id,name,price,image_url,shops(slug,name)').not('image_url','is',null).eq('available',true).order('created_at',{ascending:false}).limit(6))}catch(e){S.d.feat=[]}S.d.shops=await q(sb.from('shops').select('slug,name,city,description').eq('active',true).limit(20))},
+ async shop(){const sh=(await sb.from('shops').select('*').eq('slug',S.slug).eq('active',true).maybeSingle()).data;S.d.shop=sh;
+  if(sh)S.d.prods=await q(sb.from('products').select('*').eq('shop_id',sh.id).eq('available',true).order('category'))},
+ async vendor(){const sh=await q(sb.from('shops').select('*').eq('owner_id',S.me.id).single());S.d.shop=sh;
+  const [o,p,s,c]=await Promise.all([q(sb.from('orders').select('*').eq('shop_id',sh.id).order('created_at',{ascending:false}).limit(50)),q(sb.from('products').select('*').eq('shop_id',sh.id).order('created_at',{ascending:false}).limit(300)),q(sb.from('sub_payments').select('*').eq('vendor_id',S.me.id).order('created_at',{ascending:false})),q(sb.from('platform_settings').select('*').eq('id',1).single())]);
+  Object.assign(S.d,{orders:o,prods:p,subs:s,cfg:c})},
+ async partner(){const [c,w]=await Promise.all([q(sb.from('commissions').select('*').eq('partner_id',S.me.id)),q(sb.from('withdrawals').select('*').eq('partner_id',S.me.id).order('created_at',{ascending:false}))]);Object.assign(S.d,{coms:c,wds:w})},
+ async admin(){const [u,s,w,l,c]=await Promise.all([q(sb.from('profiles').select('*').order('created_at',{ascending:false}).limit(200)),q(sb.from('sub_payments').select('*,profiles(name)').order('created_at',{ascending:false}).limit(100)),q(sb.from('withdrawals').select('*,profiles(name,phone)').order('created_at',{ascending:false}).limit(100)),q(sb.from('audit_log').select('*').order('id',{ascending:false}).limit(20)),q(sb.from('platform_settings').select('*').eq('id',1).single())]);
+  const sh=await q(sb.from('shops').select('id'));Object.assign(S.d,{users:u,subs:s,wds:w,log:l,cfg:c,nshops:sh.length})}
+};
+async function act(p,msg){try{await q(p);if(msg)toast(msg);await LOAD[S.v]?.();render()}catch(e){toast(e.message)}}
+async function out(){await sb.auth.signOut();S.me=null;S.cart=[];home()}
+
+const landing=()=>`<header class="hero">
+<div class="hero-mark">🍲</div><div class="text-xs tracking-[.25em] font-bold text-emerald-100">LE COMMERCE ALIMENTAIRE, SIMPLIFIÉ</div>
+<h1 class="mt-2">FOODBUSINESS</h1><p>La plateforme qui rapproche les boutiques alimentaires et leurs clients au Bénin. Découvrez, présentez et commandez plus facilement.</p>
+<div class="max-w-sm mx-auto mt-5 grid grid-cols-2 gap-2"><a class="secondary" href="#catalogue">Découvrir les boutiques</a><a class="primary" href="#espaces">Accéder aux espaces</a></div>
+</header>
+<section id="espaces" class="section">
+<div class="section-title">Bienvenue sur FOODBUSINESS</div><p class="section-sub">Choisissez votre espace selon votre besoin.</p>
+<div class="grid gap-3 sm:grid-cols-3">
+<div class="role-card"><div class="role-icon">🛍️</div><h3>Espace client</h3><p class="text-sm text-gray-600 flex-1">Découvrez les boutiques alimentaires, explorez leurs produits et contactez les vendeurs pour commander.</p><a class="primary" href="#catalogue">Découvrir les boutiques</a></div>
+<div class="role-card"><div class="role-icon">🏪</div><h3>Espace vendeur</h3><p class="text-sm text-gray-600 flex-1">Créez votre boutique en ligne, présentez vos produits et gérez vos commandes.</p><button class="primary" onclick="S.auth='register';S.role='vendor';go('auth')">Créer ma boutique</button></div>
+<div class="role-card"><div class="role-icon">🤝</div><h3>Espace partenaire</h3><p class="text-sm text-gray-600 flex-1">Recommandez FOODBUSINESS et percevez une commission de 20 % pendant 12 mois selon les conditions du programme.</p><button class="primary" onclick="S.auth='register';S.role='partner';go('auth')">Devenir partenaire</button></div>
+</div>
+<div class="mt-4 flex gap-2"><button class="secondary flex-1" onclick="S.auth='login';go('auth')">Se connecter</button>${S.me?`<button class="primary flex-1" onclick="go('${S.me.role}')">Mon espace</button>`:''}</div>
+</section>
+<section class="section pt-1"><div class="section-title">À propos de FOODBUSINESS</div><p class="section-sub">FOODBUSINESS est une plateforme numérique dédiée au commerce alimentaire. Elle permet aux commerçants de disposer d'une vitrine en ligne pour présenter leurs boutiques et leurs produits, tandis que les clients peuvent découvrir l'offre disponible et entrer en contact avec les vendeurs. Notre objectif est de faciliter la visibilité des commerces alimentaires et la réception des commandes.</p>
+<div class="soft-panel p-4"><b class="text-green-950">Comment ça fonctionne ?</b><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 text-sm"><div><b>1. Le vendeur</b><p class="text-gray-600 mt-1">Crée sa boutique et ajoute ses produits.</p></div><div><b>2. Le client</b><p class="text-gray-600 mt-1">Découvre les boutiques et consulte les produits.</p></div><div><b>3. La commande</b><p class="text-gray-600 mt-1">Le client contacte la boutique pour passer sa commande.</p></div></div></div></section>
+<section class="section pt-1"><div class="section-title">Les avantages de FOODBUSINESS</div><p class="section-sub">Des outils utiles pour les vendeurs, les clients et les partenaires.</p>
+<div class="grid grid-cols-2 gap-3"><div class="info-card"><div class="info-icon">🌐</div><b>Visibilité en ligne</b><p class="text-xs text-gray-600 mt-1">Une vitrine accessible à vos clients.</p></div><div class="info-card"><div class="info-icon">📦</div><b>Produits centralisés</b><p class="text-xs text-gray-600 mt-1">Présentez vos produits et leurs prix au même endroit.</p></div><div class="info-card"><div class="info-icon">📲</div><b>Commandes simplifiées</b><p class="text-xs text-gray-600 mt-1">Facilitez les échanges avec vos clients.</p></div><div class="info-card"><div class="info-icon">📊</div><b>Gestion de boutique</b><p class="text-xs text-gray-600 mt-1">Retrouvez vos produits et commandes dans votre espace vendeur.</p></div><div class="info-card"><div class="info-icon">🛒</div><b>Découverte pour les clients</b><p class="text-xs text-gray-600 mt-1">Explorez plusieurs boutiques alimentaires.</p></div><div class="info-card"><div class="info-icon">🤝</div><b>Programme partenaire</b><p class="text-xs text-gray-600 mt-1">20 % de commission pendant 12 mois, selon les conditions du programme.</p></div></div>
+</section>
+<section id="catalogue" class="section pt-1"><div class="section-title">Boutiques alimentaires</div><p class="section-sub">Découvrez les boutiques actuellement présentes sur FOODBUSINESS.</p>
+${(S.d.shops||[]).map(s=>`<a class="shop-card block mb-3" href="/boutique/${E(s.slug)}"><div class="flex items-center justify-between gap-3"><div><b class="text-green-950">${E(s.name)}</b><div class="text-xs text-gray-500 mt-1">📍 ${E(s.city||'Ville non renseignée')}</div><p class="text-xs text-gray-600 mt-2">${E(s.description||'')}</p></div><span class="text-green-800 font-bold text-sm whitespace-nowrap">Voir la boutique →</span></div></a>`).join('')||'<div class="info-card text-sm text-gray-500">Aucune boutique active à afficher pour le moment.</div>'}
+</section>
+<section class="section pt-1"><div class="info-card"><div class="section-title">Rejoignez FOODBUSINESS</div><p class="text-sm text-gray-600 mb-3">Profitez de 7 jours d'essai pour découvrir l'espace vendeur. Les partenaires peuvent rejoindre le programme de recommandation.</p><div class="grid grid-cols-2 gap-2"><button class="primary" onclick="S.auth='register';S.role='vendor';go('auth')">Essai gratuit 7 jours</button><button class="secondary" onclick="S.auth='register';S.role='partner';go('auth')">Espace partenaire</button></div></div></section>
+<footer class="site-footer"><b class="text-lg">FOODBUSINESS</b><p class="text-sm text-emerald-100 mt-2">L'alimentation et le commerce de proximité connectés.</p><div class="flex flex-wrap gap-x-4 gap-y-2 text-sm mt-4">${SITE_INFO.whatsapp?`<a target="_blank" rel="noopener" href="https://wa.me/${E(SITE_INFO.whatsapp.replace(/\D/g,''))}">WhatsApp</a>`:''}${SITE_INFO.whatsapp2?`<a target="_blank" rel="noopener" href="https://wa.me/${E(SITE_INFO.whatsapp2.replace(/\D/g,''))}">WhatsApp 2</a>`:''}${SITE_INFO.tiktok?`<a target="_blank" rel="noopener" href="${E(SITE_INFO.tiktok)}">TikTok</a>`:''}${SITE_INFO.facebook?`<a target="_blank" rel="noopener" href="${E(SITE_INFO.facebook)}">Facebook</a>`:''}<a target="_blank" rel="noopener" href="${E(SITE_INFO.channel)}">Chaîne WhatsApp</a></div><p class="text-xs text-emerald-100/70 mt-5">© ${new Date().getFullYear()} FOODBUSINESS. Tous droits réservés.</p></footer>`;
+
+function authV(){const reg=S.auth==='register',p=S.role==='partner';
+ if(S.done)return head('Inscription',"S.done=null;go('landing')")+`<div class="p-4 text-center space-y-3"><div class="text-4xl">📧</div><b>Vérifiez votre e-mail</b><p class="text-sm">Un lien de confirmation vous a été envoyé. Cliquez dessus, puis connectez-vous.</p><button class="${G}" onclick="S.auth='login';go('auth')">Se connecter</button></div>`;
+ return head(reg?'Inscription':'Connexion',"go('landing')")+`<form class="p-4" novalidate onsubmit="doAuth(event)">
+<div class="flex gap-2 mb-3"><button type="button" class="flex-1 py-2 rounded-xl ${reg?'bg-green-900 text-white':'bg-white border'}" onclick="S.auth='register';render()">Inscription</button><button type="button" class="flex-1 py-2 rounded-xl ${!reg?'bg-green-900 text-white':'bg-white border'}" onclick="S.auth='login';render()">Connexion</button></div>
+${reg?`<div class="flex gap-2 mb-3"><button type="button" class="flex-1 py-2 rounded-xl ${!p?'bg-green-100 border border-green-900':'bg-white border'}" onclick="S.role='vendor';render()">Vendeur</button><button type="button" class="flex-1 py-2 rounded-xl ${p?'bg-green-100 border border-green-900':'bg-white border'}" onclick="S.role='partner';render()">Partenaire</button></div>
+<input name="name" required class="${I}" placeholder="Votre nom *"><input name="phone" required class="${I}" placeholder="Téléphone (01 97 00 00 00) *" inputmode="tel">${p?'':`<input name="shop" class="${I}" placeholder="Nom de la boutique"><input name="city" class="${I}" placeholder="Ville" value="Cotonou"><input name="ref" class="${I}" placeholder="Code parrain (facultatif)">`}`:''}
+<input name="email" type="email" required class="${I}" placeholder="E-mail *"><input name="password" type="password" required minlength="8" class="${I}" placeholder="Mot de passe (8 caractères min.) *"><button class="${G}">${reg?'Créer mon compte':'Se connecter'}</button></form>`}
+async function doAuth(e){e.preventDefault();const b=e.target.querySelector('button:not([type])');if(b){b.disabled=true;b.textContent='Veuillez patienter…'}
+ try{const f=Object.fromEntries(new FormData(e.target));
+  if(!/^\S+@\S+\.\S+$/.test(f.email||''))throw new Error('E-mail invalide.');
+  if(S.auth==='register'){if((f.password||'').length<8)throw new Error('Mot de passe : 8 caractères minimum.');if(!TX(f.name,60))throw new Error('Nom obligatoire.')}
+  else if(!f.password)throw new Error('Mot de passe obligatoire.');
+  await Promise.race([doAuth0(e),new Promise((_,r)=>setTimeout(()=>r(new Error('Pas de réponse du serveur. Vérifiez votre connexion.')),20000))])}
+ catch(x){toast(x.message||'Erreur inconnue')}
+ if(b){b.disabled=false;b.textContent=S.auth==='register'?'Créer mon compte':'Se connecter'}}
+async function doAuth0(e){const f=fd(e);
+ if(S.auth==='login'){const {error}=await sb.auth.signInWithPassword({email:f.email,password:f.password});if(error)return toast('E-mail ou mot de passe incorrect, ou e-mail non confirmé.');await loadMe();return S.me?go(S.me.role):toast('Connexion impossible.')}
+ const phone=PH(f.phone);if(!phone)return toast('Numéro béninois invalide (ex : 01 97 00 00 00).');
+ const {error}=await sb.auth.signUp({email:f.email,password:f.password,options:{emailRedirectTo:location.origin,data:{name:TX(f.name,60),phone,role:S.role,shop:TX(f.shop,60),city:TX(f.city,40),ref:TX(f.ref,20)}}});
+ if(error)return toast(/database/i.test(error.message)?'Inscription impossible : numéro ou e-mail déjà utilisé.':error.message);
+ S.done='mail';render()}
+
+function shopV(){const sh=S.d.shop;if(!sh)return head('Boutique',"home()")+'<p class="p-4">Boutique introuvable.</p>';
+ const wa='https://wa.me/'+String(sh.whatsapp||'').replace(/\D/g,'');
+ if(S.done)return head(sh.name,"S.done=null;render()")+`<div class="p-4 space-y-3 text-center"><div class="text-4xl">✅</div><b>Commande enregistrée</b><p class="text-sm">Total : ${F(S.done.total)}</p><a class="${G} block" target="_blank" rel="noopener" href="${wa}?text=${encodeURIComponent('Bonjour, commande de '+S.done.name+' : '+S.done.items.map(i=>i.qty+'x '+i.name).join(', ')+'. Total '+F(S.done.total))}">Envoyer sur WhatsApp</a><button class="${W}" onclick="S.done=null;render()">Retour à la boutique</button></div>`;
+ const ps=S.d.prods||[],cats=['Tous',...new Set(ps.map(p=>p.category))],list=ps.filter(p=>S.cat==='Tous'||p.category===S.cat),tot=S.cart.reduce((a,i)=>a+i.price*i.qty,0);
+ return head(sh.name,"home()")+`<div class="p-4 space-y-3"><p class="text-sm text-gray-600">${E(sh.description)}</p><p class="text-xs text-gray-500">📍 ${E(sh.city)} · 🕒 ${E(sh.hours)}<br>🚚 ${E(sh.delivery_terms)}</p><div class="flex flex-wrap gap-3 text-sm">${sh.whatsapp?`<a class="text-green-800 underline" target="_blank" rel="noopener" href="https://wa.me/${E(String(sh.whatsapp).replace(/\D/g,''))}">WhatsApp</a>`:''}${sh.tiktok?`<a class="text-green-800 underline" target="_blank" rel="noopener" href="${E(sh.tiktok)}">TikTok</a>`:''}${sh.facebook?`<a class="text-green-800 underline" target="_blank" rel="noopener" href="${E(sh.facebook)}">Facebook</a>`:''}</div>
+<div class="flex gap-2 overflow-x-auto">${cats.map((c,i)=>`<button class="px-3 py-1 rounded-full text-sm whitespace-nowrap ${S.cat===c?'bg-green-900 text-white':'bg-white border'}" onclick="S.cat=${i};setCat()">${E(c)}</button>`).join('')}</div>
+${list.map(p=>`<div class="bg-white rounded-2xl p-3 shadow-sm flex justify-between gap-2">${IMG(p.image_url,'w-20 h-20 object-cover rounded-xl flex-none')}<div class="flex-1"><b>${E(p.name)}</b><p class="text-xs text-gray-500">${E(p.description)}</p><b class="text-green-900">${F(p.price)}</b></div><button class="self-center bg-green-900 text-white rounded-xl px-3 py-2 text-sm" onclick="addCart('${p.id}')">Ajouter</button></div>`).join('')||'<p class="text-center text-gray-500">Aucun produit.</p>'}
+${S.cart.length?`<form class="bg-white rounded-2xl p-3 shadow-sm" onsubmit="order(event)"><b>Panier</b>${S.cart.map(i=>`<div class="flex justify-between text-sm py-1"><span><button type="button" class="px-2 border rounded" onclick="chg('${i.id}',-1)">−</button> ${i.qty} <button type="button" class="px-2 border rounded" onclick="chg('${i.id}',1)">+</button> ${E(i.name)}</span><span>${F(i.qty*i.price)} <button type="button" onclick="rmCart('${i.id}')">✕</button></span></div>`).join('')}<div class="font-bold py-2">Total : ${F(tot)}</div>
+<input name="name" required class="${I}" placeholder="Votre nom *"><input name="phone" required class="${I}" placeholder="Téléphone *" inputmode="tel"><select name="type" class="${I}"><option value="livraison">Livraison</option><option value="retrait">Retrait sur place</option></select><input name="land" class="${I}" placeholder="Point de repère"><select name="pay" class="${I}"><option>Espèces</option><option>MTN MoMo</option><option>Moov Money</option><option>Celtiis Cash</option></select><button class="${G}">Commander</button></form>`:''}</div>`}
+function setCat(){const ps=S.d.prods||[];S.cat=['Tous',...new Set(ps.map(p=>p.category))][S.cat]||'Tous';render()}
+function addCart(id){const p=S.d.prods.find(p=>p.id===id);if(!p)return toast('Produit indisponible.');const shopId=S.d.shop?.id;if(S.cart.length&&S.cart[0].shopId!==shopId){if(!confirm('Votre panier contient des produits d’une autre boutique. Le remplacer ?'))return;S.cart=[]}const c=S.cart.find(i=>i.id===id);c?c.qty=Math.min(50,c.qty+1):S.cart.push({id,shopId,name:p.name,price:Number(p.price),qty:1});toast(p.name+' ajouté');render()}
+function chg(id,d){const c=S.cart.find(i=>i.id===id);if(!c)return;c.qty=Math.min(50,c.qty+d);if(c.qty<1)S.cart=S.cart.filter(i=>i!==c);render()}
+function rmCart(id){S.cart=S.cart.filter(i=>i.id!==id);render()}
+async function order(e){const f=fd(e),sh=S.d.shop,phone=PH(f.phone),name=TX(f.name,60);
+ if(!name||!phone)return toast('Nom et téléphone béninois valides requis.');
+ if(f.type==='livraison'&&TX(f.land,120).length<3)return toast('Indiquez un point de repère pour la livraison.');
+ const {error}=await sb.from('orders').insert({shop_id:sh.id,customer_name:name,customer_phone:phone,type:f.type,landmark:TX(f.land,120),payment_method:f.pay,items:S.cart.map(i=>({id:i.id,name:i.name,qty:i.qty}))});
+ if(error)return toast(error.message);
+ S.done={items:S.cart,total:S.cart.reduce((a,i)=>a+i.price*i.qty,0),name};S.cart=[];render()}
+
+function vendorV(){const sh=S.d.shop,pl=PL[S.me.plan]||PL.FREE,link=location.origin+'/boutique/'+sh.slug;let c='';
+ if(S.tab==='orders')c=(S.d.orders.map(o=>`<div class="bg-white rounded-2xl p-3 shadow-sm text-sm"><b>${E(o.number)}</b> · ${E(o.customer_name)} · ${E(o.customer_phone)}<br>${(o.items||[]).map(i=>E(i.qty)+'× '+E(i.name)).join(', ')}<br>${E(o.type)} — ${E(o.landmark)} · ${E(o.payment_method)}<br><b>${F(o.total)}</b> · payé ${F(o.paid)} ${o.paid<o.total?`<button class="underline text-green-900" onclick="act(sb.from('orders').update({paid:${o.total}}).eq('id','${o.id}'),'Encaissé')">Encaisser le solde</button>`:'✓'}
+<select class="border rounded-lg ml-2 px-2 py-1" onchange="act(sb.from('orders').update({status:this.value}).eq('id','${o.id}'),'Statut mis à jour')">${[o.status,...(NEXT[o.status]||[])].map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('')||'<p class="text-center text-gray-500">Aucune commande.</p>');
+ if(S.tab==='products')c=`<form class="bg-white rounded-2xl p-3 shadow-sm" onsubmit="addProd(event)"><b>Nouveau produit</b><input name="name" class="${I}" placeholder="Nom *"><input name="desc" class="${I}" placeholder="Description"><input name="price" type="number" min="1" class="${I}" placeholder="Prix F CFA *"><label class="text-xs text-gray-500">Photo du plat (facultatif)</label><input name="img" type="file" accept="image/*" class="${I}"><select name="cat" class="${I}">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button class="${G}">Ajouter (${S.d.prods.length}/${pl.m>9000?'∞':pl.m})</button></form>`+S.d.prods.map(p=>`<div class="bg-white rounded-2xl p-3 shadow-sm flex justify-between items-center gap-2 text-sm">${IMG(p.image_url,'w-14 h-14 object-cover rounded-xl flex-none')}<span class="flex-1"><b>${E(p.name)}</b><br>${F(p.price)}</span><span class="text-right"><button class="underline mr-2" onclick="act(sb.from('products').update({available:${!p.available}}).eq('id','${p.id}'))">${p.available?'Masquer':'Afficher'}</button><label class="underline mr-2 cursor-pointer">${p.image_url?'Changer photo':'Ajouter photo'}<input type="file" accept="image/*" class="hidden" onchange="setPhoto('${p.id}',this)"></label><button class="underline mr-2" onclick="editProd('${p.id}')">Modifier</button><button class="text-red-600" onclick="delProd('${p.id}')">Suppr.</button></span></div>`).join('');
+ if(S.tab==='shop')c=`<form class="bg-white rounded-2xl p-3 shadow-sm" onsubmit="saveShop(event)"><b>Ma boutique</b><input name="name" class="${I}" value="${E(sh.name)}" placeholder="Nom"><textarea name="description" class="${I}" placeholder="Description">${E(sh.description)}</textarea><input name="whatsapp" class="${I}" value="${E(sh.whatsapp)}" placeholder="WhatsApp (229 01 97 00 00 00)"><input name="city" class="${I}" value="${E(sh.city)}" placeholder="Ville"><input name="hours" class="${I}" value="${E(sh.hours)}" placeholder="Horaires"><input name="tiktok" type="url" class="${I}" value="${E(sh.tiktok||'')}" placeholder="Lien TikTok (facultatif)"><input name="facebook" type="url" class="${I}" value="${E(sh.facebook||'')}" placeholder="Lien Facebook (facultatif)"><textarea name="delivery_terms" class="${I}" placeholder="Conditions de livraison">${E(sh.delivery_terms)}</textarea><button class="${G}">Enregistrer</button></form>`;
+ if(S.tab==='sub'){const g=S.d.cfg;c=`<div class="bg-white rounded-2xl p-3 shadow-sm text-sm">Formule actuelle : <b>${pl.n}</b></div><form class="bg-white rounded-2xl p-3 shadow-sm" onsubmit="paySub(event)"><b>Payer un abonnement</b><div class="text-xs bg-green-50 rounded-xl p-2 my-2">Envoyez le montant à :<br>MTN ${E(g.mtn_number)} (${E(g.mtn_holder)})<br>Moov ${E(g.moov_number)} (${E(g.moov_holder)})<br>Celtiis ${E(g.celtiis_number)} (${E(g.celtiis_holder)})</div><select name="plan" class="${I}">${['STARTER','BUSINESS','PREMIUM'].map(k=>`<option value="${k}">${k} — ${F(PL[k].p)}</option>`).join('')}</select><select name="op" class="${I}"><option>MTN MoMo</option><option>Moov Money</option><option>Celtiis Cash</option></select><input name="from" class="${I}" placeholder="Numéro payeur"><input name="ref" class="${I}" placeholder="Référence transaction SMS"><button class="${G}">Envoyer pour validation</button></form>`+S.d.subs.map(x=>`<div class="text-sm bg-white rounded-xl p-2">${E(x.plan)} · ${F(x.amount)} · ${E(x.status)}</div>`).join('')}
+ return head(sh.name,"out()")+`<div class="p-4 space-y-3"><div class="bg-white rounded-2xl p-3 text-xs break-all">Lien de ma boutique :<br><a class="text-green-900 underline" href="${E(link)}">${E(link)}</a><button class="${W} mt-2" onclick="copyLink()">Copier le lien</button></div><div class="flex gap-2">${[['orders','Commandes'],['products','Produits'],['shop','Boutique'],['sub','Abonnement']].map(([k,l])=>`<button class="flex-1 py-2 rounded-xl text-sm ${S.tab===k?'bg-green-900 text-white':'bg-white border'}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div>${c}</div>`}
+function IMG(u,c){return typeof u==='string'&&u.startsWith('https://')&&u.includes('/storage/v1/object/public/product-images/')?`<img src="${E(u)}" alt="" loading="lazy" class="${c}">`:`<div class="${c} bg-green-50 flex items-center justify-center text-2xl">🍲</div>`}
+function toBlob(file){return new Promise((res,rej)=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type))return rej(new Error('Format accepté : JPG, PNG ou WebP.'));
+ const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const r=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Image illisible.')),'image/jpeg',0.8)};
+ im.onerror=()=>rej(new Error('Image illisible.'));im.src=u})}
+async function upImg(file){const b=await toBlob(file);if(b.size>2e6)throw new Error('Image trop lourde.');const p=S.d.shop.id+'/'+crypto.randomUUID()+'.jpg';
+ const {error}=await sb.storage.from('product-images').upload(p,b,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('product-images').getPublicUrl(p).data.publicUrl}
+function rmImg(u){const m=String(u||'').split('/product-images/')[1];if(m)sb.storage.from('product-images').remove([m])}
+async function setPhoto(id,inp){const fl=inp.files[0];if(!fl)return;toast('Envoi de la photo…');
+ try{const u=await upImg(fl),old=S.d.prods.find(p=>p.id===id)?.image_url;await q(sb.from('products').update({image_url:u}).eq('id',id));rmImg(old);toast('Photo enregistrée');await LOAD.vendor();render()}catch(x){toast(x.message||'Photo refusée.')}}
+async function delProd(id){const p=S.d.prods.find(p=>p.id===id);if(!confirm('Supprimer ce produit ?'))return;
+ try{await q(sb.from('products').delete().eq('id',id));rmImg(p?.image_url);toast('Produit supprimé');await LOAD.vendor();render()}catch(x){toast(x.message)}}
+function copyLink(){const l=location.origin+'/boutique/'+S.d.shop.slug;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié !'),()=>prompt('Copiez ce lien :',l))}
+function saveShop(e){const f=fd(e),wa=String(f.whatsapp).replace(/\D/g,'');if(!/^229\d{8,10}$/.test(wa))return toast('WhatsApp : format 229 01 97 00 00 00');if(!TX(f.name,60))return toast('Nom obligatoire.');
+ act(sb.from('shops').update({name:TX(f.name,60),description:TX(f.description,300),whatsapp:wa,city:TX(f.city,40),hours:TX(f.hours,40),tiktok:TX(f.tiktok,300),facebook:TX(f.facebook,300),delivery_terms:TX(f.delivery_terms,200)}).eq('id',S.d.shop.id),'Boutique enregistrée')}
+function editProd(id){const p=S.d.prods.find(p=>p.id===id),n=prompt('Nom du produit',p.name);if(n===null)return;const pr=prompt('Prix en F CFA',p.price);if(pr===null)return;
+ if(!TX(n,80)||!(+pr>0)||+pr>1000000)return toast('Valeurs invalides.');act(sb.from('products').update({name:TX(n,80),price:+pr}).eq('id',id),'Produit modifié')}
+async function addProd(e){const f=fd(e),pl=PL[S.me.plan]||PL.FREE,name=TX(f.name,80);
+ if(!name||!(+f.price>0)||+f.price>1000000||!CATS.includes(f.cat))return toast('Nom, prix positif et catégorie valides requis.');
+ if(S.d.prods.length>=pl.m)return toast('Limite atteinte : passez à une formule supérieure.');
+ let image_url=null;const fl=e.target.img?.files[0];
+ if(fl){toast('Envoi de la photo…');try{image_url=await upImg(fl)}catch(x){return toast(x.message||'Photo refusée.')}}
+ act(sb.from('products').insert({shop_id:S.d.shop.id,name,description:TX(f.desc,200),price:+f.price,category:f.cat,image_url}),'Produit ajouté')}
+async function paySub(e){const f=fd(e),ref=TX(f.ref,40),from=TX(f.from,20);if(!ref||!from)return toast('Numéro payeur et référence requis.');
+ act(sb.from('sub_payments').insert({vendor_id:S.me.id,plan:f.plan,amount:PL[f.plan].p,operator:f.op,sender_phone:from,tx_ref:ref}),'Envoyé, en attente de validation.')}
+
+function partnerV(){const cs=S.d.coms,ws=S.d.wds,tot=cs.reduce((a,c)=>a+c.amount,0),bal=Math.max(0,tot-ws.filter(w=>w.status!=='rejeté').reduce((a,w)=>a+w.amount,0));
+ return head('Espace partenaire',"out()")+`<div class="p-4 space-y-3"><div class="bg-white rounded-2xl p-4 shadow-sm text-center">Votre code de parrainage<div class="text-2xl font-extrabold text-green-900">${E(S.me.referral_code)}</div><p class="text-xs text-gray-500">Commission 20 % pendant 12 mois</p></div><div class="bg-white rounded-2xl p-3 text-sm">Commissions : <b>${F(tot)}</b><br>Solde disponible : <b class="text-green-900">${F(bal)}</b> · minimum ${F(5000)}</div>
+<form onsubmit="withdraw(event)" class="bg-white rounded-2xl p-3 shadow-sm"><input name="amt" type="number" min="5000" class="${I}" value="5000"><button class="${G}">Demander un retrait Mobile Money</button></form>${ws.map(w=>`<div class="bg-white rounded-xl p-2 text-sm">Retrait ${F(w.amount)} · ${E(w.status)}</div>`).join('')}</div>`}
+function withdraw(e){const f=fd(e);act(sb.rpc('request_withdrawal',{amt:+f.amt}),'Demande envoyée')}
+
+function adminV(){const d=S.d,rev=d.subs.filter(s=>s.status==='validé').reduce((a,s)=>a+s.amount,0),st=[['Vendeurs',d.users.filter(u=>u.role==='vendor').length],['Boutiques',d.nshops],['Partenaires',d.users.filter(u=>u.role==='partner').length],['Revenus validés',F(rev)]],g=d.cfg;
+ return head('Administration',"out()")+`<div class="p-4 space-y-3"><button class="${W}" onclick="schemaDiagnostic()">Vérifier la compatibilité Supabase</button><div class="grid grid-cols-2 gap-2">${st.map(([l,v])=>`<div class="bg-white rounded-2xl p-3 border"><div class="text-xs text-gray-500">${l}</div><b class="text-green-900">${v}</b></div>`).join('')}</div>
+<form class="bg-white rounded-2xl p-3 shadow-sm" onsubmit="saveCfg(event)"><b>Mes numéros Mobile Money</b>${[['mtn','MTN'],['moov','Moov'],['celtiis','Celtiis']].map(([k,l])=>`<div class="text-xs font-bold mt-2">${l}</div><input name="${k}_number" class="${I}" value="${E(g[k+'_number'])}" placeholder="Numéro"><input name="${k}_holder" class="${I}" value="${E(g[k+'_holder'])}" placeholder="Titulaire">`).join('')}<button class="${G}">Enregistrer</button></form>
+<b>Abonnements</b>${d.subs.map(x=>`<div class="bg-white rounded-2xl p-3 text-sm shadow-sm">${E(x.profiles?.name)} · ${E(x.plan)} · ${F(x.amount)}<br>${E(x.operator)} ${E(x.sender_phone)} · réf ${E(x.tx_ref)} · <b>${E(x.status)}</b>${x.status==='en attente'?`<div class="flex gap-2 mt-2"><button class="${G}" onclick="act(sb.rpc('approve_subscription',{sid:'${x.id}',ok:true}),'Validé')">Valider</button><button class="${B}bg-red-600 text-white" onclick="act(sb.rpc('approve_subscription',{sid:'${x.id}',ok:false}),'Rejeté')">Rejeter</button></div>`:''}</div>`).join('')||'<p class="text-sm text-gray-500">Aucun paiement.</p>'}
+<b>Retraits</b>${d.wds.map(w=>`<div class="bg-white rounded-xl p-2 text-sm">${E(w.profiles?.name)} · ${F(w.amount)} · ${E(w.profiles?.phone)} · <b>${E(w.status)}</b>${w.status==='en attente'?`<button class="underline mx-1" onclick="act(sb.from('withdrawals').update({status:'payé'}).eq('id','${w.id}'))">Payer</button><button class="underline text-red-600" onclick="act(sb.from('withdrawals').update({status:'rejeté'}).eq('id','${w.id}'))">Rejeter</button>`:''}</div>`).join('')||'<p class="text-sm text-gray-500">Aucune demande.</p>'}
+<b>Utilisateurs</b>${d.users.filter(u=>u.id!==S.me.id).map(u=>`<div class="bg-white rounded-xl p-2 text-sm flex justify-between"><span>${E(u.name)} (${E(u.role)}${u.role==='vendor'?' · '+E(u.plan):''})<br><span class="text-xs text-gray-500">${E(u.phone)}</span></span><button class="underline" onclick="act(sb.from('profiles').update({suspended:${!u.suspended}}).eq('id','${u.id}'))">${u.suspended?'Réactiver':'Suspendre'}</button></div>`).join('')}
+<b>Journal</b><div class="bg-white rounded-xl p-2 text-xs">${d.log.map(l=>E(l.created_at.slice(0,16).replace('T',' '))+' · '+E(l.action)).join('<br>')||'—'}</div></div>`}
+function saveCfg(e){const f=fd(e);Object.keys(f).forEach(k=>f[k]=TX(f[k],40));act(sb.from('platform_settings').update(f).eq('id',1),'Enregistré')}
+async function schemaDiagnostic(){const checks=[
+ ['profiles','id,role,name,phone,suspended,plan,referral_code,referred_by,referral_start,whatsapp,tiktok,facebook'],
+ ['shops','id,owner_id,slug,name,description,whatsapp,city,hours,delivery_terms,active,tiktok,facebook'],
+ ['products','id,shop_id,name,description,price,category,image_url,available,created_at'],
+ ['orders','id,number,shop_id,customer_name,customer_phone,type,landmark,payment_method,items,total,paid,status,created_at'],
+ ['sub_payments','id,vendor_id,plan,amount,operator,sender_phone,tx_ref,status,created_at'],
+ ['commissions','id,partner_id,vendor_id,plan,amount,created_at,subscription_id'],
+ ['withdrawals','id,partner_id,amount,status,created_at'],
+ ['platform_settings','id,mtn_number,mtn_holder,moov_number,moov_holder,celtiis_number,celtiis_holder'],
+ ['audit_log','id,actor,action,created_at']];
+ const out=[];for(const [t,cols] of checks){const {error}=await sb.from(t).select(cols).limit(1);out.push({table:t,ok:!error,message:error?.message||'Colonnes accessibles'});}
+ const bad=out.filter(x=>!x.ok);alert(bad.length?'Diagnostic : '+bad.length+' table(s) à corriger.\\n'+bad.map(x=>x.table+' : '+x.message).join('\\n'):'Diagnostic terminé : toutes les colonnes testées sont accessibles.');}
+
+
+function render(){document.getElementById('app').innerHTML=({landing,auth:authV,shop:shopV,vendor:vendorV,partner:partnerV,admin:adminV}[S.v]||landing)()}
+boot();
+</script></body></html>
