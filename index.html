@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b2a"><meta name="description" content="NEXBIZ : plateforme de commerce et de gestion au Bénin."><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<meta name="theme-color" content="#123b2a"><meta name="description" content="NEXBIZ : plateforme de commerce et de gestion au Bénin."><link rel="icon" href="/icon-192.png"><text y='.9em' font-size='90'>🍲</text></svg>">
 <title>NEXBIZ — Commerce et gestion</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -30,7 +30,7 @@ body{background:#edf2ed;line-height:1.55}#app{max-width:1120px;margin:auto;min-h
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 .nx-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:white;gap:12px}.nx-nav b{font-size:25px;letter-spacing:-1px;color:#123b2a}.nx-nav b span{color:#16865b}.nx-nav button{font-weight:700;color:#123b2a}.nx-hero{background:linear-gradient(130deg,#102d25,#216b4b);color:white;padding:clamp(36px,8vw,88px) clamp(20px,6vw,64px);border-radius:0 0 28px 28px}.nx-hero small{letter-spacing:.15em;color:#b7ead1;font-weight:700}.nx-hero h1{font-size:clamp(32px,6vw,58px);line-height:1.1;font-weight:850;margin:18px 0}.nx-hero p{max-width:55ch;margin-bottom:24px;color:#e4f4eb}.nx-cta{background:#2563a8;color:white;padding:14px 20px;border-radius:12px;font-weight:750;min-height:46px}.nx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}.nx-grid p{margin-top:8px}.nx-grid .role-card button{margin-top:auto}
 </style>
-</head><body>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
 <div id="app" class="mx-auto min-h-screen"></div>
 <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 top-4 bg-green-900 text-white text-sm px-4 py-2 rounded-xl hidden z-[100] max-w-xs text-center"></div>
 <script>
@@ -352,4 +352,7 @@ function render(){if(S.d?.err&&['vendor','partner','admin'].includes(S.v))return
 document.getElementById('app').innerHTML='<div class="loading-state" role="status"><span></span>Bienvenue sur FOODBUSINESS…</div>';
 boot();
 setInterval(async()=>{if(S.v==='vendor'&&S.tab==='orders'&&!document.hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)){try{await LOAD.vendor();render()}catch(e){}}},60000);
+</script><button id="nx-install" hidden style="position:fixed;bottom:18px;right:16px;z-index:9999;background:#123b2a;color:white;border:0;border-radius:14px;padding:12px 16px;box-shadow:0 4px 18px #0003;font:600 14px system-ui">Installer NEXBIZ</button>
+<script>
+(()=>{let promptEvent;const b=document.getElementById('nx-install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;b.hidden=false});b.addEventListener('click',async()=>{if(!promptEvent)return;const e=promptEvent;promptEvent=null;b.hidden=true;try{await e.prompt();await e.userChoice}catch(err){console.warn(err)}});window.addEventListener('appinstalled',()=>{b.hidden=true;promptEvent=null});if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(console.warn));})();
 </script></body></html>
