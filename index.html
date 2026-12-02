@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b2a"><meta name="description" content="FOODBUSINESS : boutiques alimentaires en ligne au Bénin. Trouvez un plat, commandez par WhatsApp."><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-<title>FOODBUSINESS — Boutiques alimentaires en ligne au Bénin</title>
+<meta name="theme-color" content="#123b2a"><meta name="description" content="NEXBIZ : plateforme de commerce et de gestion au Bénin."><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+<title>NEXBIZ — Commerce et gestion</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -28,6 +28,7 @@ body{background:#edf2ed;line-height:1.55}#app{max-width:1120px;margin:auto;min-h
 @media(min-width:720px){#espaces>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.section>.grid.grid-cols-2{grid-template-columns:repeat(3,minmax(0,1fr))}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.app-header{padding-inline:32px}#app>div.p-4{padding:28px 40px}.shop-card{transition:box-shadow .15s}.shop-card:hover{box-shadow:0 6px 18px #123b2a18}}
 @media(max-width:360px){.hero .grid-cols-2,.section .grid-cols-2{grid-template-columns:1fr}.vendor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.section{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+.nx-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:white;gap:12px}.nx-nav b{font-size:25px;letter-spacing:-1px;color:#123b2a}.nx-nav b span{color:#16865b}.nx-nav button{font-weight:700;color:#123b2a}.nx-hero{background:linear-gradient(130deg,#102d25,#216b4b);color:white;padding:clamp(36px,8vw,88px) clamp(20px,6vw,64px);border-radius:0 0 28px 28px}.nx-hero small{letter-spacing:.15em;color:#b7ead1;font-weight:700}.nx-hero h1{font-size:clamp(32px,6vw,58px);line-height:1.1;font-weight:850;margin:18px 0}.nx-hero p{max-width:55ch;margin-bottom:24px;color:#e4f4eb}.nx-cta{background:#2563a8;color:white;padding:14px 20px;border-radius:12px;font-weight:750;min-height:46px}.nx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}.nx-grid p{margin-top:8px}.nx-grid .role-card button{margin-top:auto}
 </style>
 </head><body>
 <div id="app" class="mx-auto min-h-screen"></div>
@@ -96,7 +97,7 @@ sb.auth.onAuthStateChange((event,session)=>{
   },0);
  }else if(event==='SIGNED_OUT'){S.me=null}
 });
-function route(){const m=location.pathname.match(/^\/boutique\/([\w-]+)\/?$/)||location.hash.match(/^#\/b\/([\w-]+)/);if(m)return go('shop',{slug:m[1]});go(S.me?S.me.role:(S.authNotice?'auth':'landing'))}
+function route(){const m=location.pathname.match(/^\/boutique\/([\w-]+)\/?$/)||location.hash.match(/^#\/b\/([\w-]+)/);if(m)return go('shop',{slug:m[1]});go(S.me?S.me.role:(S.authNotice?'auth':'nexhome'))}
 function home(){history.replaceState(null,'','/');route()}
 window.onhashchange=()=>{if(/^#\/b\//.test(location.hash))route()};
 async function go(v,x={}){S.done=null;Object.assign(S,x,{v});S.d={};const n=go.n=(go.n||0)+1;document.getElementById('app').innerHTML='<div class="loading-state" role="status"><span></span>Chargement de votre espace…</div>';
@@ -124,7 +125,10 @@ const LOAD={
 async function act(p,msg){try{await q(p);if(msg)toast(msg);await LOAD[S.v]?.();render()}catch(e){toast(e.message)}}
 async function out(){await sb.auth.signOut();S.me=null;S.cart=[];S.authNotice='';S.profileError='';home()}
 
-const landing=()=>`<header class="hero">
+const nexhome=()=>`<nav class="nx-nav"><b>NEX<span>BIZ</span></b><button class="secondary" onclick="S.auth='login';go('auth')">Connexion</button></nav><header class="nx-hero"><small>COMMERCE · GESTION · CROISSANCE</small><h1>Développez votre commerce.<br>Simplifiez votre gestion.</h1><p>Une plateforme pour présenter vos produits, recevoir vos commandes et gérer votre activité.</p><button class="nx-cta" onclick="go('sectors')">Découvrir les espaces →</button></header><section class="section"><h2 class="section-title">Votre entreprise, au même endroit</h2><div class="nx-grid">${[['Boutique en ligne','Présentez vos produits et partagez votre catalogue.'],['Commandes','Facilitez les achats de vos clients.'],['Gestion','Des outils adaptés à votre activité.'],['Croissance','Développez votre présence numérique.']].map(([a,b])=>`<article class="info-card"><b>${a}</b><p>${b}</p></article>`).join('')}</div></section><footer class="site-footer">NEXBIZ — Votre commerce. Votre gestion. Votre croissance.</footer>`;
+const sectors=()=>`<nav class="nx-nav"><button onclick="go('nexhome')">← Accueil</button><b>NEX<span>BIZ</span></b></nav><section class="section"><h1 class="section-title">Choisissez votre secteur</h1><p class="section-sub">Deux espaces, une même ambition.</p><div class="nx-grid"><article class="role-card"><div class="role-icon">🍲</div><h3>FOODBUSINESS</h3><p>Restaurants, pâtisseries et commerces alimentaires.</p><button class="primary" onclick="go('landing')">Accéder à FOODBUSINESS</button></article><article class="role-card"><div class="role-icon">🛍️</div><h3>SHOPBUSINESS</h3><p>Vêtements, chaussures, montres, bijoux et autres articles.</p><button class="nx-cta" onclick="go('shoppreview')">Découvrir SHOPBUSINESS</button></article></div></section>`;
+const shoppreview=()=>`<nav class="nx-nav"><button onclick="go('sectors')">← Secteurs</button><b>NEX<span>BIZ</span></b></nav><section class="section"><h1 class="section-title">SHOPBUSINESS</h1><p class="section-sub">En préparation — aucune inscription ni transaction disponible pour le moment.</p><div class="nx-grid">${['Catalogue avec photos et prix','Gestion des stocks','Fournisseurs et achats','Caisse et ventes','Commandes et clients','Statistiques'].map(x=>`<article class="info-card"><b>${x}</b><p class="text-sm text-gray-500">Fonctionnalité prévue</p></article>`).join('')}</div><button class="secondary mt-4" onclick="go('sectors')">Retour aux secteurs</button></section>`;
+const landing=()=>`<nav class="nx-nav"><button onclick="go('sectors')">← Secteurs NEXBIZ</button><b>NEX<span>BIZ</span></b></nav><header class="hero">
 <div class="hero-mark">🍲</div><div class="text-xs tracking-[.25em] font-bold text-emerald-100">LE COMMERCE ALIMENTAIRE, SIMPLIFIÉ</div>
 <h1 class="mt-2">FOODBUSINESS</h1><p>La plateforme qui rapproche les boutiques alimentaires et leurs clients au Bénin. Découvrez, présentez et commandez plus facilement.</p>
 <div class="max-w-sm mx-auto mt-5 grid grid-cols-2 gap-2"><button class="secondary" onclick="go('client')">Trouver un plat</button><button class="primary" onclick="document.getElementById('espaces').scrollIntoView({behavior:'smooth'})">Accéder aux espaces</button></div>
@@ -331,7 +335,7 @@ async function schemaDiagnostic(){const checks=[
  const bad=out.filter(x=>!x.ok);alert(bad.length?'Diagnostic : '+bad.length+' table(s) à corriger.\n'+bad.map(x=>x.table+' : '+x.message).join('\n'):'Diagnostic terminé : toutes les colonnes testées sont accessibles.');}
 
 
-function render(){if(S.d?.err&&['vendor','partner','admin'].includes(S.v))return void(document.getElementById('app').innerHTML=head('Erreur','out()')+'<div class="p-4 text-sm">Chargement impossible : '+E(S.d.err)+'<button class="'+G+' mt-3" onclick="go(S.v)">Réessayer</button></div>');document.getElementById('app').innerHTML=({landing,client:clientV,auth:authV,reset:resetV,shop:shopV,vendor:vendorV,partner:partnerV,admin:adminV}[S.v]||landing)()}
+function render(){if(S.d?.err&&['vendor','partner','admin'].includes(S.v))return void(document.getElementById('app').innerHTML=head('Erreur','out()')+'<div class="p-4 text-sm">Chargement impossible : '+E(S.d.err)+'<button class="'+G+' mt-3" onclick="go(S.v)">Réessayer</button></div>');document.getElementById('app').innerHTML=({nexhome,sectors,shoppreview,landing,client:clientV,auth:authV,reset:resetV,shop:shopV,vendor:vendorV,partner:partnerV,admin:adminV}[S.v]||landing)()+(['vendor','partner','admin'].includes(S.v)?`<div class="section"><button class="secondary w-full" onclick="go('sectors')">Changer de secteur — NEXBIZ</button></div>`:'')}
 document.getElementById('app').innerHTML='<div class="loading-state" role="status"><span></span>Bienvenue sur FOODBUSINESS…</div>';
 boot();
 setInterval(async()=>{if(S.v==='vendor'&&S.tab==='orders'&&!document.hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)){try{await LOAD.vendor();render()}catch(e){}}},60000);
